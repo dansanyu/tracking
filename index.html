@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>物流查询</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        /* 全局样式 */
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Roboto', sans-serif; background: linear-gradient(135deg, #667eea, #764ba2); min-height: 100vh; display: flex; justify-content: center; align-items: center; color: #333; }
+        .container { background: #fff; border-radius: 15px; padding: 40px 30px; width: 90%; max-width: 700px; box-shadow: 0 15px 40px rgba(0,0,0,0.2); }
+
+        h1 { text-align: center; margin-bottom: 30px; color: #333; font-weight: 700; }
+        label { font-weight: 500; display: block; margin-bottom: 5px; color: #555; }
+        input, select { width: 100%; padding: 12px 15px; margin-bottom: 20px; border: 1px solid #ccc; border-radius: 8px; transition: 0.3s; font-size: 16px; }
+        input:focus, select:focus { border-color: #667eea; outline: none; box-shadow: 0 0 5px rgba(102,126,234,0.5); }
+        button { width: 100%; padding: 15px; background: #667eea; color: #fff; border: none; border-radius: 10px; font-size: 18px; cursor: pointer; transition: 0.3s; }
+        button:hover { background: #5a67d8; }
+
+        #msg { text-align: center; margin-top: 15px; color: red; font-weight: 500; }
+
+        /* 物流列表样式 */
+        .timeline {
+            display: none;
+            margin-top: 20px;
+            border-left: 3px solid #667eea;
+            padding-left: 20px;
+            
+            height: 50vh;          /* 占屏幕高度的 50%，可调整 */
+            overflow-y: auto;       /* 内容多时滚动 */
+            
+            background: #fff;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        .timeline-item { position: relative; margin-bottom: 25px; padding-left: 20px; }
+        .timeline-item:last-child { margin-bottom: 0; }
+        .timeline-item::before { content: ""; position: absolute; left: -11px; top: 0; width: 20px; height: 20px; background: #667eea; border-radius: 50%; }
+        .timeline-time { font-size: 14px; color: #888; margin-bottom: 5px; }
+        .timeline-desc { background: #f5f6fa; padding: 12px 15px; border-radius: 8px; box-shadow: 0 3px 6px rgba(0,0,0,0.05); font-size: 16px; }
+        
+        /* 响应式 */
+        @media (max-width: 600px) {
+            .container { padding: 30px 20px; }
+            button { font-size: 16px; }
+        }
+        
+        /* 容器和时间轴 */
+.timeline {
+    display: none;
+    flex-grow: 1;
+    margin-top: 20px;
+    border-left: 3px solid #667eea; /* 左边的时间线 */
+    padding-left: 20px;
+    overflow-y: auto;
+    background: rgba(102, 126, 234, 0.05); /* 半透明柔和背景 */
+    border-radius: 15px;
+    padding: 20px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.08); /* 轻柔阴影 */
+}
+
+/* 时间轴条目 */
+.timeline-item {
+    position: relative;
+    margin-bottom: 25px;
+    padding-left: 20px;
+    transition: transform 0.3s, background 0.3s;
+    border-radius: 12px;
+}
+
+/* 鼠标悬停效果 */
+.timeline-item:hover {
+    transform: translateX(5px); /* 轻微位移 */
+    background: rgba(102, 126, 234, 0.1); /* 柔和高亮 */
+}
+
+/* 圆点 */
+.timeline-item::before {
+    content: "";
+    position: absolute;
+    left: -11px;
+    top: 0;
+    width: 16px;
+    height: 16px;
+    background: #667eea;
+    border-radius: 50%;
+    box-shadow: 0 0 6px rgba(102,126,234,0.5); /* 柔和光晕 */
+}
+
+/* 时间和内容 */
+.timeline-time {
+    font-size: 13px;
+    color: #666;
+    margin-bottom: 5px;
+}
+
+.timeline-desc {
+    background: #ffffffcc; /* 半透明白背景 */
+    padding: 12px 15px;
+    border-radius: 12px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+    font-size: 15px;
+    line-height: 1.5;
+    transition: background 0.3s;
+}
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>物流查询系统</h1>
+        <label for="company">快递公司</label>
+        <select id="company">
+        <option value="zhongtong">中通</option>
+        <option value="shunfeng">顺丰</option>
+        <option value="yunda">韵达</option>
+        <option value="ems">EMS</option>
+        <option value="sto">申通</option>
+        <option value="tiantian">天天快递</option>
+        <option value="huitongkuaidi">汇通快运</option>
+        <option value="quanfengkuaidi">全峰快递</option>
+        <option value="debangwuliu">德邦快递</option>
+        <option value="yuantong">圆通快递</option>
+        <option value="youzhengguonei">邮政包裹</option>
+        <option value="zhongyouwuliu">中邮物流</option>
+        <option value="zhaijisong">宅急送</option>
+        <option value="aae">AAE全球专递</option>
+        <option value="anjiekuaidi">安捷快递</option>
+        <option value="bangsongwuliu">邦送物流</option>
+        <option value="coe">COE</option>
+        <option value="dhl">DHL</option>
+        <option value="fedex">FedEx</option>
+        <option value="ups">UPS</option>
+        <option value="tnt">TNT</option>
+        <option value="jd">京东快递</option>
+        <option value="rufengda">如风达</option>
+        <option value="hualian">华联快递</option>
+        <option value="quanjitong">全际通</option>
+        <option value="longbanwuliu">龙邦快递</option>
+    </select>
+
+        <label for="code">快递单号</label>
+        <input type="text" id="code" placeholder="请输入快递单号">
+
+        <button id="queryBtn">查询物流</button>
+
+        <div id="msg"></div>
+        <div class="timeline" id="timeline" style="display:none;"></div>
+    </div>
+
+    <script>
+        document.getElementById('queryBtn').addEventListener('click', function() {
+            const company = document.getElementById('company').value;
+            const code = document.getElementById('code').value.trim();
+            const msg = document.getElementById('msg');
+            const timeline = document.getElementById('timeline');
+
+            msg.textContent = '';
+            timeline.innerHTML = '';
+            timeline.style.display = 'none';
+
+            if (!code) {
+                msg.textContent = '请输入快递单号';
+                return;
+            }
+
+            fetch(`trcking.php?company=${encodeURIComponent(company)}&code=${encodeURIComponent(code)}`)
+                .then(res => res.json())
+                .then(data => {
+                    if (data.code === 200 && data.data.length > 0) {
+                        timeline.style.display = 'block';
+                        data.data.forEach(item => {
+                            const div = document.createElement('div');
+                            div.className = 'timeline-item';
+                            div.innerHTML = `
+                                <div class="timeline-time">${item.AcceptTime}</div>
+                                <div class="timeline-desc">${item.AcceptStation}</div>
+                            `;
+                            timeline.appendChild(div);
+                        });
+                    } else {
+                        msg.textContent = data.msg || '未查询到物流信息';
+                    }
+                })
+                .catch(err => {
+                    console.error(err);
+                    msg.textContent = '查询接口出错，请检查 API 是否可用';
+                });
+        });
+    </script>
+</body>
+</html>
